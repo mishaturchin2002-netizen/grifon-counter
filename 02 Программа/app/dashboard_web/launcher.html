@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1b31"><title>Грифон · ИКаР</title>
+<link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/launcher.css">
+<script defer src="/launcher.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="/"><img src="/icon-192.png" alt=""><span>GRIFON<small>ПРОЕКТ ИКаР</small></span></a>
+<nav aria-label="Разделы"><a href="/stats">Статистика</a><a href="/help">Инструкция</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-content">
+<p class="location">Большие Айские притёсы</p>
+<h1>Грифон</h1>
+<p class="subtitle">Учёт посетителей<br>экстрим-парка</p>
+<button class="launch" type="button" data-start="/start/counter"><span aria-hidden="true">▷</span> Открыть счётчик</button>
+<div class="system" id="system" data-state="loading"><span class="dot" aria-hidden="true"></span><span id="system-label">Проверяем состояние…</span></div>
+<dl class="today" aria-label="Статистика за сегодня">
+<div><dt>Зашло сегодня</dt><dd id="today-in">—</dd></div>
+<div><dt>Вышло сегодня</dt><dd id="today-out">—</dd></div>
+<div><dt>Сейчас внутри</dt><dd id="today-inside">—</dd></div>
+</dl>
+</div></section>
+<section class="wrap tools" aria-labelledby="tools-title">
+<h2 id="tools-title">Рабочие инструменты</h2>
+<div class="cards">
+<a class="card" href="/stats"><span class="glyph" aria-hidden="true">▥</span><strong>Статистика и Excel</strong><span>Проходы, загрузка и выгрузка за выбранный период.</span><b aria-hidden="true">↗</b></a>
+<button class="card" type="button" data-start="/start/wifi"><span class="glyph" aria-hidden="true">⌁</span><strong>Подключить телефон</strong><span>Запустить доступ по ключу в доверенной сети Wi-Fi.</span><b aria-hidden="true">↗</b></button>
+<a class="card" href="/help"><span class="glyph" aria-hidden="true">▤</span><strong>Инструкция</strong><span>Камера, калибровка и ярлык на телефоне.</span><b aria-hidden="true">↗</b></a>
+<button class="card" id="open-settings" type="button"><span class="glyph" aria-hidden="true">⚙</span><strong>Настройки</strong><span>Порог распознавания и частота записи загрузки.</span><b aria-hidden="true">↗</b></button>
+</div>
+<p id="launch-status" role="status"></p>
+</section>
+</main>
+<dialog id="settings">
+<form id="settings-form">
+<div class="dialog-heading"><h2>Настройки счётчика</h2><button id="close-settings" type="button" aria-label="Закрыть">×</button></div>
+<label>Порог уверенности <output id="conf-value"></output>
+<input type="range" name="conf" min="0.01" max="1" step="0.01" required></label>
+<label>Срез загрузки каждые, мин
+<input type="number" name="snapshot_minutes" min="1" max="1440" step="1" required></label>
+<p id="settings-status" role="status">Настройки вступят в силу при следующем запуске счётчика.</p>
+<button class="launch" type="submit">Сохранить</button>
+</form>
+</dialog>
+</body></html>
+

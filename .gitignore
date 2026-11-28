@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env*
+.dashboard-access-key
+**/Локальный доступ/
+/03 Журналы и отчёты/
+*.profiles.json
+*.mp4
+*.pt
+*.xlsx
+

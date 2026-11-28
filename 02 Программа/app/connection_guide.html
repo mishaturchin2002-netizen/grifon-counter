@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Грифон — подключение</title>
+<style>
+:root{color-scheme:light;--ink:#0c1b31;--paper:#eff3f8;--lime:#e0f2ff;--line:#d2deea;font-family:"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);line-height:1.5}
+header{background:var(--ink);color:white;padding:38px 20px 42px}.wrap{width:min(880px,100%);margin:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700}.brand img{width:42px;height:42px;border-radius:11px}
+h1{font-size:clamp(34px,8vw,58px);letter-spacing:-.05em;line-height:1.05;margin:18px 0 0}
+main{padding:22px 20px 45px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+section{padding:20px 23px;background:white;border:1px solid var(--line);border-radius:16px}section:first-child{background:var(--lime)}
+h2{margin:0 0 10px;font-size:21px}ol{padding-left:21px;margin:0}li+li{margin-top:8px}p{margin:10px 0 0}code{overflow-wrap:anywhere;font-size:.95em}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><img src="dashboard_web/icon-192.png" alt="">Грифон</div><h1>Подключение и работа</h1></div></header>
+<main><div class="wrap grid">
+<section><h2>Камера и линия</h2><ol>
+<li>Открой ярлык <strong>Грифон</strong>, затем <strong>Открыть счётчик</strong>. Если программа устанавливается впервые, сначала запусти <code>setup.bat</code> в папке проекта.</li>
+<li>Выбери место и нажми <strong>Начать подсчёт</strong>. Если камера стоит под новым углом, выбери <strong>Изменить линию</strong> или создай калибровку.</li>
+<li>Отметь два конца линии. Третьим кликом укажи сторону, куда идут при входе. Enter сохраняет линию. Стрелка в окне показывает вход.</li>
+</ol></section>
+<section><h2>Панель и Excel на ПК</h2><ol>
+<li>Запусти <code>run_dashboard.bat</code> из папки проекта. Панель откроется в браузере.</li>
+<li>Выбери период, место и сеанс. Кнопка <strong>Скачать Excel</strong> выгрузит данные по этим фильтрам.</li>
+<li>Нажми <strong>Обновить</strong>, чтобы увидеть свежие записи.</li>
+</ol></section>
+<section><h2>Панель на телефоне</h2><ol>
+<li>Подключи компьютер и телефон к одной рабочей сети Wi‑Fi или своей точке доступа. Гостевая сеть может изолировать устройства.</li>
+<li>На компьютере запусти <code>run_dashboard_wifi.bat</code> и выбери IPv4 своего Wi‑Fi.</li>
+<li>В браузере телефона открой строку <strong>Open on PC or phone</strong> целиком, включая <code>http://</code> и порт после двоеточия. Введи <strong>Access key</strong> из окна запуска. Браузер запоминает его для этого адреса, если разрешено локальное хранение.</li>
+<li>В меню браузера выбери <strong>Добавить на главный экран</strong>. В Safari на iPhone это <strong>Поделиться → На экран «Домой»</strong>.</li>
+</ol><p>Для свежих данных оставь панель запущенной на компьютере и нажми «Обновить» на телефоне.</p></section>
+<section><h2>Проверка перед работой</h2><ol>
+<li>Начни со стороны, противоположной стрелке. Пройди туда и обратно три раза с короткой паузой с каждой стороны.</li>
+<li>Сверь <strong>In 3 / Out 3 / Inside 0</strong> с журналом в панели.</li>
+<li>Для записи с камеры выбери <strong>Проверить видео</strong>. Результат появится в разделе <strong>Видеотесты</strong>.</li>
+</ol></section>
+<section><h2>Чтобы адрес не менялся</h2><ol>
+<li>Попроси администратора сети закрепить IPv4 компьютера в настройках роутера. Пункт обычно называется <strong>DHCP Reservation</strong> или <strong>Резервирование адресов</strong>. Администратору понадобятся MAC-адрес сетевого адаптера компьютера и выбранный адрес.</li>
+<li>После закрепления адреса один раз открой панель по нему, войди и добавь ярлык. Пока адрес, порт и ключ прежние, сотруднику достаточно нажимать на ярлык.</li>
+<li>При замене компьютера администратор может закрепить прежний адрес за новым ПК после отключения старого. Если ключ сгенерирован заново, его надо ввести один раз. Если адрес изменился, создай новый ярлык.</li>
+</ol></section>
+<section><h2>Если телефон не подключается</h2><ol>
+<li>Проверь, что компьютер включён, оба устройства в одной сети и окно подключения на компьютере открыто.</li>
+<li>Сравни адрес в браузере со строкой <strong>Open on PC or phone</strong>. Если браузер подставил <code>https://</code>, верни <code>http://</code> для этой доверенной локальной сети.</li>
+<li>Если Windows спросит про сетевой доступ, используйте только частную сеть. Если телефон в гостевой сети, подключи его к рабочей сети и повтори.</li>
+<li>Если панель открылась и запрашивает ключ, используй ключ из текущего окна запуска. Настройку камеры и линии выполняй с компьютера через меню счётчика.</li>
+</ol></section>
+</div></main>
+</body></html>
+

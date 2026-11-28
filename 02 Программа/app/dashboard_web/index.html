@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#0c1b31">
+<title>Грифон · Посещаемость</title>
+<link rel="stylesheet" href="/dashboard.css">
+<script src="/dashboard.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap masthead">
+<div class="brand"><img src="/icon-192.png" alt="" width="42" height="42"><span>GRIFON<small>ПРОЕКТ ИКаР</small></span></div>
+<a class="help" href="/help">Инструкция</a>
+</div></header>
+<main class="wrap">
+<section class="intro">
+<div><p>Панель учёта</p><h1>Посещаемость</h1></div>
+<button id="export" class="button" type="button" hidden>Скачать Excel</button>
+</section>
+<form id="access" hidden>
+<label>Ключ доступа<input name="key" type="password" required autocomplete="current-password"></label>
+<div class="actions"><button type="submit">Подключиться</button></div>
+</form>
+<p id="status" role="status"></p>
+<div id="summary" class="cards" hidden aria-label="Итоги выбранного периода">
+  <article><span>Входы</span><strong id="incoming">—</strong></article>
+  <article><span>Выходы</span><strong id="outgoing">—</strong></article>
+  <article><span>Пик загрузки</span><strong id="peak">—</strong></article>
+</div>
+<section class="panel filter-panel" id="filter-panel" aria-labelledby="filter-title">
+<div class="panel-heading"><h2 id="filter-title">Период и место</h2>
+<div class="presets"><button type="button" class="secondary" data-days="1">Сегодня</button><button type="button" class="secondary" data-days="7">7 дней</button></div></div>
+<form id="filters">
+<label>Данные<select name="mode"><option value="work">Рабочие сеансы</option><option value="test">Видеотесты</option></select></label>
+<label>Место<select name="place"><option value="">Все места</option></select></label>
+<label>Сеанс<select name="session"><option value="">Все сеансы</option></select></label>
+<label>С <input name="from" type="datetime-local"></label>
+<label>По <input name="to" type="datetime-local"></label>
+<div class="actions"><button type="submit">Обновить</button><button type="reset" class="secondary">Сбросить</button></div>
+</form>
+</section>
+<section id="results" hidden>
+<section class="panel">
+<div class="panel-heading"><h2>Проходы по часам</h2><div class="legend"><span>● Входы</span><span>● Выходы</span></div></div>
+<div id="hourly"></div>
+</section>
+<section class="panel">
+<div class="panel-heading"><h2>Журнал проходов</h2><p id="event-count"></p></div>
+<div class="scroll" tabindex="0" aria-label="Таблица проходов">
+<table><thead><tr><th>Время</th><th>Место</th><th>Проход</th><th>Внутри</th><th>ID</th><th>Сеанс</th></tr></thead><tbody id="events"></tbody></table>
+</div>
+</section>
+</section>
+</main>
+</body>
+</html>

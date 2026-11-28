@@ -1,0 +1,4 @@
+opencv-python>=4.8,<5
+ultralytics>=8.3,<9
+lap>=0.5.12,<1
+xlsxwriter>=3.2,<4
