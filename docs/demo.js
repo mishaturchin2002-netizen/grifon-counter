@@ -1,95 +1,138 @@
-'use strict';
+import { LineCounter } from './line-counter.mjs';
 
 const canvas = document.querySelector('#view');
 const ctx = canvas.getContext('2d');
-const buttons = [...document.querySelectorAll('[data-run]')];
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { ins: 0, outs: 0, busy: false, frame: 0, history: [] };
+const controls = document.querySelector('#scenario-buttons');
+const status = document.querySelector('#status');
+const zone = document.querySelector('#zone');
+let selected, timer, counter, index, settings, scenarios, points = [];
+let ins = 0, outs = 0;
+let events = [];
+const names = {in: 'Вход', out: 'Выход'};
 
-function render(x, y, label) {
+function render() {
   ctx.fillStyle = '#0c1e35';
   ctx.fillRect(0, 0, 760, 400);
-  ctx.fillStyle = '#112a43';
-  ctx.fillRect(380, 45, 350, 320);
-  ctx.strokeStyle = '#203d58';
-  for (let i = 40; i < 760; i += 40) {
-    ctx.beginPath(); ctx.moveTo(i, 45); ctx.lineTo(i, 365); ctx.stroke();
-  }
-  for (let i = 45; i <= 365; i += 40) {
-    ctx.beginPath(); ctx.moveTo(30, i); ctx.lineTo(730, i); ctx.stroke();
-  }
-  ctx.fillStyle = '#f6cf661c';
-  ctx.fillRect(359, 46, 42, 318);
-  ctx.strokeStyle = '#f6cf66';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(380, 46); ctx.lineTo(380, 364); ctx.stroke();
-  ctx.lineWidth = 1;
-  ctx.font = '600 21px system-ui';
-  ctx.fillStyle = '#bfd9f0';
-  ctx.fillText('СНАРУЖИ', 46, 31);
-  ctx.fillText('ВНУТРИ', 410, 31);
-  if (label) {
-    ctx.strokeStyle = '#9de0ff';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(x - 35, y - 49, 70, 112);
+  ctx.fillStyle = '#143858';
+  ctx.fillRect(380, 55, 355, 290);
+  ctx.strokeStyle = '#274565';
+  ctx.beginPath();
+  for (let x = 40; x < 760; x += 40) { ctx.moveTo(x, 60); ctx.lineTo(x, 385); }
+  for (let y = 70; y < 400; y += 40) { ctx.moveTo(25, y); ctx.lineTo(735, y); }
+  ctx.stroke();
+  const radius = Number(zone.value);
+  ctx.fillStyle = '#f6cf6638';
+  ctx.fillRect(380 - radius, 70, radius * 2, 260);
+  ctx.fillStyle = '#f6cf66';
+  ctx.fillRect(378, 70, 4, 260);
+  ctx.font = 'bold 24px system-ui';
+  ctx.fillStyle = '#c5ecff';
+  ctx.fillText('СНАРУЖИ', 31, 41);
+  ctx.fillText('ВНУТРИ', 411, 41);
+  for (const [id, x, y] of points) {
+    const color = id === 1 ? '#6bdbff' : '#b5eb89';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - 23, y - 31, 46, 62);
     ctx.lineWidth = 1;
-    ctx.fillStyle = '#9de0ff';
-    ctx.fillText(label, x - 34, y - 59);
-    ctx.beginPath(); ctx.arc(x, y - 20, 12, 0, 2 * Math.PI); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 45, 12); ctx.fill();
-    ctx.fillStyle = '#f6cf66';
-    ctx.beginPath(); ctx.arc(x, y + 7, 5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.font = 'bold 19px system-ui';
+    ctx.fillText('ID ' + id, x - 22, y - 39);
+    ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
   }
 }
 
-function update(message) {
-  const values = { ins: state.ins, outs: state.outs, inside: state.ins - state.outs };
-  for (const [id, number] of Object.entries(values)) document.getElementById(id).textContent = number;
-  for (const button of buttons) {
-    button.disabled = state.busy || (button.dataset.run === 'out' && values.inside === 0);
-  }
-  document.querySelector('#status').textContent = message;
-  document.querySelector('#log').replaceChildren(...state.history.map(event => {
-    const item = document.createElement('li');
-    item.textContent = event;
-    return item;
+function update() {
+  document.querySelector('#ins').textContent = ins;
+  document.querySelector('#outs').textContent = outs;
+  document.querySelector('#inside').textContent = Math.max(0, ins - outs);
+  document.querySelector('#log').replaceChildren(...events.slice(-8).reverse().map(text => {
+    const row = document.createElement('li');
+    row.textContent = text;
+    return row;
   }));
 }
 
-function run(direction) {
-  if (state.busy || (direction === 'out' && state.ins === state.outs)) return;
-  const paths = { in: [135, 625], out: [625, 135], near: [135, 335] };
-  const [startX, endX] = paths[direction];
-  const duration = reducedMotion.matches ? 0 : 950;
-  const start = performance.now();
-  const id = direction === 'out' ? state.outs + 1 : state.ins + 1;
-  state.busy = true;
-  update('Отслеживаем движение…');
-  function step(time) {
-    const progress = duration ? Math.min(Math.max((time - start) / duration, 0), 1) : 1;
-    const y = direction === 'near' ? 150 + 92 * progress : 205;
-    render(startX + (endX - startX) * progress, y, direction === 'near' ? 'Трек' : 'ID ' + id);
-    if (progress < 1) {
-      state.frame = requestAnimationFrame(step);
-      return;
-    }
-    if (direction === 'in') state.ins++;
-    if (direction === 'out') state.outs++;
-    const messages = { in: 'Вход засчитан.', out: 'Выход засчитан.', near: 'Линия не пересечена. Счётчики прежние.' };
-    state.history = [messages[direction], ...state.history].slice(0, 4);
-    state.busy = false;
-    update(messages[direction]);
-  }
-  state.frame = requestAnimationFrame(step);
+function stop() {
+  clearTimeout(timer);
+  timer = undefined;
 }
 
-buttons.forEach(button => button.addEventListener('click', () => run(button.dataset.run)));
-document.querySelector('#reset').addEventListener('click', () => {
-  cancelAnimationFrame(state.frame);
-  Object.assign(state, { ins: 0, outs: 0, busy: false, frame: 0, history: [] });
+function advance() {
+  const {time, points: next} = selected.frames[index];
+  points = next;
+  counter.expire(time);
+  for (const [id, x, y] of points) {
+    const result = counter.update(id, [x, y], time);
+    if (result === 'in') ins++;
+    if (result === 'out') outs++;
+    if (result) events.push(time.toFixed(1) + ' с · ID ' + id + ' · ' + names[result]);
+  }
+  index++;
   render();
-  update('Сеанс начат. Площадка пуста.');
-});
-render();
-update('Сеанс начат. Площадка пуста. Чтобы показать выход, сначала нажмите «Войти».');
+  update();
+  status.textContent = index + ' / ' + selected.frames.length + ' кадров · ' + selected.name;
+  if (index === selected.frames.length) {
+    stop();
+    document.querySelector('#step').disabled = true;
+    document.querySelector('#replay').disabled = true;
+    status.textContent = 'Готово · ' + selected.name;
+    return false;
+  }
+  return true;
+}
+
+function play() {
+  stop();
+  function tick() {
+    if (advance()) timer = setTimeout(tick, 210);
+  }
+  tick();
+}
+
+function choose(scenario, autoplay = false) {
+  stop();
+  selected = scenario;
+  points = [];
+  index = ins = outs = 0;
+  events = [];
+  counter = new LineCounter({...settings, zone: Number(zone.value)});
+  for (const button of controls.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.id === selected.id));
+  }
+  document.querySelector('#scenario-description').textContent = scenario.description;
+  document.querySelector('#step').disabled = false;
+  document.querySelector('#replay').disabled = false;
+  status.textContent = 'Готово к запуску.';
+  render();
+  update();
+  if (autoplay) play();
+}
+
+try {
+  const response = await fetch('scenarios.json');
+  if (!response.ok) throw new Error('Cannot read scenarios');
+  ({settings, scenarios} = await response.json());
+  for (const scenario of scenarios) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.id = scenario.id;
+    button.textContent = scenario.name;
+    button.addEventListener('click', () => choose(scenario,!matchMedia('(prefers-reduced-motion: reduce)').matches));
+    controls.append(button);
+  }
+  document.querySelector('#step').addEventListener('click', () => { stop(); advance(); });
+  document.querySelector('#replay').addEventListener('click', play);
+  document.querySelector('#reset').addEventListener('click', () => choose(selected));
+  zone.addEventListener('input', () => {
+    document.querySelector('#zone-value').textContent = zone.value + ' px';
+    choose(selected);
+  });
+  zone.disabled = false;
+  document.querySelector('#reset').disabled = false;
+  choose(scenarios[0]);
+} catch (error) {
+  status.textContent = 'Не удалось загрузить сценарии. Откройте симулятор по адресу опубликованного сайта.';
+  console.error(error);
+}
 

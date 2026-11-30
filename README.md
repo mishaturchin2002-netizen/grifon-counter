@@ -1,15 +1,20 @@
-# Грифон
+# GRIFON Counter
 
-Учёт проходов через контрольную линию по видео · ИКаР-КОД 2026–2027
+Счётчик проходов по видео для экстрим-парка · ИКаР-КОД 2026/27
 
-[**Сайт проекта**](https://mishaturchin2002-netizen.github.io/grifon-counter/) · [**Симулятор**](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Схемы системы](https://mishaturchin2002-netizen.github.io/grifon-counter/system.html) · [Материалы к защите](https://mishaturchin2002-netizen.github.io/grifon-counter/materials.html)
+[![Project checks](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml/badge.svg)](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml)
 
-[![Концепт камеры над проходом](docs/hero-concept.webp)](https://mishaturchin2002-netizen.github.io/grifon-counter/)
+[**Конкурсный сайт**](https://mishaturchin2002-netizen.github.io/grifon-counter/) · [**Симулятор**](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Материалы к защите](https://mishaturchin2002-netizen.github.io/grifon-counter/materials.html)
 
-Счётчик фиксирует входы и выходы через настроенную линию. Сотрудник может посмотреть загрузку и историю в локальной панели на компьютере или телефоне и выгрузить отчёт в Excel.
+![Большие Айские притёсы](docs/ay-cliffs.webp)
 
-- **Публичный сайт ИКаРа** содержит учебную симуляцию, схемы, испытания и материалы к защите.
-- **Рабочая панель** запускается вместе с программой на Windows и показывает данные с этого компьютера.
+Фото: [Datrushkevich](https://commons.wikimedia.org/wiki/File:Большие_Притесы_на_реке_Ай.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Уменьшено и перекодировано в WebP.
+
+| Часть проекта | Что открывать |
+| --- | --- |
+| Программа на Windows | Камера или видео, калибровка, локальная панель и XLSX |
+| Сайт для жюри | Шесть сценариев, схемы и результаты стенда |
+| Репозиторий | Исходники, документация, сценарии и проверки |
 
 ## Что уже работает
 
@@ -30,6 +35,8 @@
 4. Нажмите **Q** или **Esc** в окне счётчика, чтобы закончить сеанс. Журналы появятся в `03 Журналы и отчёты`.
 
 При первом запуске YOLO загружает веса. Для просмотра на телефоне откройте в локальной панели «Подключить телефон» и следуйте инструкции.
+
+[Подробная инструкция и диагностика](guide/installation.md)
 
 ## Как система считает проходы
 
@@ -55,3 +62,26 @@ YOLOv8n находит людей, ByteTrack присваивает времен
 
 ![Рекомендуемое расположение камеры и линии: концептуальная схема](docs/installation.svg)
 
+
+## Документация и проверки
+
+- [Алгоритм и источники ошибок](guide/algorithm.md)
+- [Методика и результаты стенда](guide/validation.md)
+- [Установка и диагностика](guide/installation.md)
+- [Зависимости, источники и лицензии](guide/attribution.md)
+
+[Учебные координаты](docs/scenarios.json) используются в симуляторе и в проверках Python и JavaScript. В этих сценариях YOLO и ByteTrack не запускаются. Просмотреть [запуски проверок](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml).
+
+```powershell
+python -B -m unittest discover -s '02 Программа/app' -p 'test_*.py' -v
+python -B -m unittest discover -s tests -p 'test_*.py' -v
+node --test tests/browser-counter.test.mjs
+```
+
+## Интерфейсы программы
+
+| Калибровка линии на учебной сетке | Локальная панель |
+| --- | --- |
+| ![Настройка линии](docs/screenshots/calibration.png) | ![Фильтры и статистика посещаемости](docs/screenshots/dashboard.png) |
+
+Цифры на скриншоте панели показывают устройство интерфейса. Полевую точность нужно измерить по ручной разметке записи парка.

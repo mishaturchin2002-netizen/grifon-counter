@@ -1,0 +1,10 @@
+# Источники и лицензии компонентов
+
+- **Ultralytics YOLO**: AGPL-3.0 и вариант Enterprise по документам поставщика. Подробности о моделях, вариантах лицензирования и условиях использования см. на [странице Ultralytics](https://www.ultralytics.com/license). Веса скачиваются при запуске, в этом репозитории они не хранятся.
+- **OpenCV 4.x**: [Apache 2.0 для OpenCV 4.5+](https://opencv.org/license/). Для скриптов сборки и компонентов колеса см. раздел [Licensing в opencv-python](https://github.com/opencv/opencv-python#licensing).
+- **lap**: условия в [репозитории проекта](https://github.com/gatagat/lap).
+- **XlsxWriter**: [BSD 2-Clause](https://github.com/jmcnamara/XlsxWriter/blob/main/LICENSE.txt).
+- ByteTrack используется через Ultralytics. [Исходный проект ByteTrack](https://github.com/ifzhang/ByteTrack) служит справкой по методу.
+
+Фотография «Большие Притесы на реке Ай» — Datrushkevich, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Большие_Притесы_на_реке_Ай.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Копия на сайте уменьшена и перекодирована в WebP. Иллюстрация камеры — концепт установки, сделанный для проекта. Условия внешних компонентов и изображений применяются к их соответствующим материалам. Этот перечень не устанавливает лицензию на авторские материалы команды.
+
