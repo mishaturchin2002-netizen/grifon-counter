@@ -1,0 +1,19 @@
+name: Project checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Geometry and reports
+        run: python -B -m unittest discover -s '02 Программа/app' -p 'test_*.py' -v
+      - name: Scenarios against the Python counter
+        run: python -B -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Scenarios against the browser counter
+        run: node --test tests/browser-counter.test.mjs
+
