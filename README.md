@@ -2,9 +2,11 @@
 
 Счётчик проходов по видео для экстрим-парка · ИКаР-КОД 2026/27
 
+Для выбранного прохода используются существующая или серийная камера, компьютер, питание и локальная сеть. Место камеры и способ установки согласуются с парком.
+
 [![Project checks](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml/badge.svg)](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml)
 
-[**Конкурсный сайт**](https://mishaturchin2002-netizen.github.io/grifon-counter/) · [**Симулятор**](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Материалы к защите](https://mishaturchin2002-netizen.github.io/grifon-counter/materials.html)
+[**Конкурсный сайт**](https://mishaturchin2002-netizen.github.io/grifon-counter/) · [О проекте и парке](https://mishaturchin2002-netizen.github.io/grifon-counter/about.html) · [**Симулятор**](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Материалы к защите](https://mishaturchin2002-netizen.github.io/grifon-counter/materials.html)
 
 ![Большие Айские притёсы](docs/ay-cliffs.webp)
 
@@ -60,7 +62,7 @@ YOLOv8n находит людей, ByteTrack присваивает времен
 
 Сначала вручную отмечаем время и направление проходов на контрольной записи. Затем прогоняем её через счётчик с сохранённой калибровкой и сопоставляем события. Отдельно считаем пропуски, лишние события и ошибки направления. ID ByteTrack существует в рамках трека, а значение «Внутри» зависит от начальной загрузки и полноты регистрации проходов.
 
-![Рекомендуемое расположение камеры и линии: концептуальная схема](docs/installation.svg)
+![Вариант ракурса и расположения контрольной линии](docs/installation.svg)
 
 
 ## Документация и проверки

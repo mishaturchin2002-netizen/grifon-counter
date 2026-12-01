@@ -4,6 +4,9 @@ const canvas = document.querySelector('#view');
 const ctx = canvas.getContext('2d');
 const controls = document.querySelector('#scenario-buttons');
 const status = document.querySelector('#status');
+const playButton = document.querySelector('#replay');
+const pauseButton = document.querySelector('#pause');
+const stepButton = document.querySelector('#step');
 const zone = document.querySelector('#zone');
 let selected, timer, counter, index, settings, scenarios, points = [];
 let ins = 0, outs = 0;
@@ -56,6 +59,8 @@ function update() {
 function stop() {
   clearTimeout(timer);
   timer = undefined;
+  pauseButton.disabled = true;
+  playButton.disabled = !selected;
 }
 
 function advance() {
@@ -74,8 +79,8 @@ function advance() {
   status.textContent = index + ' / ' + selected.frames.length + ' кадров · ' + selected.name;
   if (index === selected.frames.length) {
     stop();
-    document.querySelector('#step').disabled = true;
-    document.querySelector('#replay').disabled = true;
+    stepButton.disabled = true;
+    playButton.textContent = 'Повторить';
     status.textContent = 'Готово · ' + selected.name;
     return false;
   }
@@ -83,7 +88,10 @@ function advance() {
 }
 
 function play() {
+  if (index === selected.frames.length) choose(selected);
   stop();
+  playButton.disabled = true;
+  pauseButton.disabled = false;
   function tick() {
     if (advance()) timer = setTimeout(tick, 210);
   }
@@ -101,8 +109,9 @@ function choose(scenario, autoplay = false) {
     button.setAttribute('aria-pressed', String(button.dataset.id === selected.id));
   }
   document.querySelector('#scenario-description').textContent = scenario.description;
-  document.querySelector('#step').disabled = false;
-  document.querySelector('#replay').disabled = false;
+  stepButton.disabled = false;
+  playButton.disabled = false;
+  playButton.textContent = 'Воспроизвести';
   status.textContent = 'Готово к запуску.';
   render();
   update();
@@ -121,8 +130,13 @@ try {
     button.addEventListener('click', () => choose(scenario,!matchMedia('(prefers-reduced-motion: reduce)').matches));
     controls.append(button);
   }
-  document.querySelector('#step').addEventListener('click', () => { stop(); advance(); });
-  document.querySelector('#replay').addEventListener('click', play);
+  stepButton.addEventListener('click', () => { stop(); advance(); });
+  playButton.addEventListener('click', play);
+  pauseButton.addEventListener('click', () => {
+    stop();
+    playButton.textContent = 'Продолжить';
+    status.textContent = 'Пауза · кадр ' + index + ' из ' + selected.frames.length;
+  });
   document.querySelector('#reset').addEventListener('click', () => choose(selected));
   zone.addEventListener('input', () => {
     document.querySelector('#zone-value').textContent = zone.value + ' px';
