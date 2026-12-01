@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09172b"><meta name="description" content="Проверки прототипа и план работы с записью парка.">
-<title>Испытания · Грифон</title><link rel="icon" href="wing.png"><link rel="stylesheet" href="style.css?v=5"></head>
+<title>Испытания · Грифон</title><link rel="icon" href="wing.png"><link rel="stylesheet" href="style.css?v=6"><script src="study.js" defer></script></head>
 <body><a class="skip" href="#main">Перейти к содержимому</a>
 <header class="masthead"><div class="wrap top"><a class="brand" href="./"><img src="wing.png" alt=""><span>ГРИФОН<small>ИНЖЕНЕРНЫЙ ПРОЕКТ</small></span></a><nav aria-label="Разделы проекта"><a href="index.html">Проект</a><a href="about.html">О проекте</a><a href="demo.html">Симулятор</a><a href="system.html">Как устроено</a><a href="field.html" aria-current="page">Проверка</a><a href="materials.html">Материалы</a></nav><a class="github" href="https://github.com/mishaturchin2002-netizen/grifon-counter">GitHub ↗</a></div></header>
 <main id="main"><section class="wrap pagehead"><p class="eyebrow">ИСПЫТАНИЯ</p><h1>Как проверяем счётчик</h1><p class="intro">Сравниваем события программы с ручным подсчётом на той же записи. Отдельно отмечаем пропуски, лишние события и перепутанные направления.</p></section>
@@ -11,5 +11,11 @@
 <article class="feature"><h3>180 из 200</h3><p>Обычные сценарии в одном срезе при 10 Гц, полосе ±8 px, трёх подтверждениях и разрыве до 2 секунд. Совпадение оценивали по количеству направленных событий.</p></article>
 <article class="feature"><h3>0 из 20 при смене ID</h3><p>В контрольном сценарии все 20 искусственных смен ID привели к пропуску входа. При сохранении ID тот же срез дал 20 совпадений из 20.</p></article></div>
 <p class="footnote">Эти числа относятся к стенду. На месте предстоит сверить события с ручной разметкой на записи камеры.</p>
-<a class="tlink" href="https://github.com/mishaturchin2002-netizen/grifon-counter/blob/main/guide/validation.md">Методика и ограничения ↗</a></section></main>
+<a class="tlink" href="https://github.com/mishaturchin2002-netizen/grifon-counter/blob/main/guide/validation.md">Методика и ограничения ↗</a></section><section class="wrap section" id="study"><h2>Сравните настройки на стенде</h2><p>Выберите один из 54 измеренных наборов. На каждый приходятся 200 обычных прогонов и 40 прогонов с разрывом. «Совпало» означает, что совпало число направленных событий. Лишние события и пропуски считаются отдельно.</p>
+<form class="study-controls" aria-label="Параметры опыта">
+<label>Частота наблюдений<select name="hz"><option>5</option><option selected>10</option><option>20</option></select> Гц</label>
+<label>Полуширина полосы<select name="zone"><option>4</option><option selected>8</option><option>16</option></select> px</label>
+<label>Подтверждений<select name="hits"><option>1</option><option selected>3</option><option>5</option></select></label>
+<label>Пауза до сброса<select name="gap"><option value="0.35">0,35</option><option value="2" selected>2</option></select> с</label>
+</form><div class="table-wrap"><table><thead><tr><th scope="col">Совпало</th><th scope="col">Лишних событий</th><th scope="col">Пропусков</th><th scope="col">Совпало при разрыве</th></tr></thead><tbody><tr><td id="study-matches">180 / 200</td><td id="study-extra">0</td><td id="study-missed">40</td><td id="study-gaps">20 / 40</td></tr></tbody></table></div><p class="footnote" id="study-status" role="status"></p><a class="tlink" href="study-data.json" download>Скачать данные измерений ↓</a></section></main>
 <footer><div class="wrap top"><span><strong>ГРИФОН</strong><small>Конкурсный проект · ИКаР-КОД 2026/27</small></span><a href="materials.html">Материалы проекта →</a><a href="https://github.com/mishaturchin2002-netizen/grifon-counter">Код на GitHub ↗</a></div></footer></body></html>
