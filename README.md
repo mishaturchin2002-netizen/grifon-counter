@@ -42,6 +42,18 @@
 
 ## Как система считает проходы
 
+[![Концептуальная иллюстрация движения вдоль рамок и линии](docs/tracking-concept.webp)](https://mishaturchin2002-netizen.github.io/grifon-counter/system.html#data-flow)
+
+[**Разобрать по этапам →**](https://mishaturchin2002-netizen.github.io/grifon-counter/system.html#data-flow) · [Симулятор траекторий](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Сравнение 54 наборов настроек](https://mishaturchin2002-netizen.github.io/grifon-counter/field.html#study)
+
+| Этап | Что передаём дальше | Код |
+| --- | --- | --- |
+| Кадр | Рамки людей и опорные точки | [counter.py](02%20Программа/app/counter.py) |
+| Трек | Координаты и временный ID | [цикл YOLO и ByteTrack](02%20Программа/app/counter.py) |
+| Событие | Направление подтверждённого перехода | [line_counter.py](02%20Программа/app/line_counter.py) |
+| Отчёт | CSV, отчёт за период и Excel | [stats.py](02%20Программа/app/stats.py) · [dashboard.py](02%20Программа/app/dashboard.py) |
+
+
 ![Поток данных от видео до отчёта](docs/architecture.svg)
 
 YOLOv8n находит людей, ByteTrack присваивает временные ID, а LineCounter подтверждает переход по обе стороны конечного отрезка. Полоса вокруг линии помогает отсеять колебания опорной точки. События сохраняются по сеансам.

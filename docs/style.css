@@ -183,3 +183,58 @@ button:enabled:hover { filter: brightness(1.22); }
 @media(max-width:820px){.study-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .photo-lead img[src="ay-river-bend.webp"]{object-position:50% 42%}
+
+/* A continuous blue-gray palette for the public competition site. */
+:root {
+  color-scheme: dark;
+  --ink: #edf4fc;
+  --body: #bbcede;
+  --paper: #0e1e2e;
+  --white: #15293c;
+  --border: #344e66;
+  --navy: #0b1a2c;
+  --cyan: #a4ddf8;
+  --accent: #9bd7f4;
+}
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible {
+  outline: 3px solid #8dd8ff;
+  outline-offset: 4px;
+}
+.skip { background: #183954; color: #fff; }
+.masthead, .feature-hero { background: #0a1928; }
+.feature-hero { border-bottom: 1px solid #294258; }
+.explore { background: #112438; border-block: 1px solid #294258; }
+.masthead .top, footer .top { gap: 14px; }
+footer { background: #0a1928; }
+footer small { color: #a5bbcf; }
+.primary { background: #2875ab; color: #fff; }
+.primary:hover { background: #3388bd; }
+.secondary, .feature, .overview-card, .diagram, .material-list, .table-wrap,
+.lab-selector, .lab-settings, .journey, .study-controls label {
+  background: #15293c;
+  color: var(--ink);
+}
+.secondary { border-color: #58758c; }
+.feature:hover { border-color: #567b9b; }
+.tlink, .resource-links a { color: var(--cyan); }
+.tlink:hover, .resource-links a:hover { color: #fff; }
+.material-list .index, th, .journey details[open] summary { background: #1c354c; }
+.lab-selector button, .study-controls select {
+  background: #1d384f; color: var(--ink); border-color: #58758c;
+}
+.lab-selector button[aria-pressed=true] { background: #a4ddf8; color: #0d2337; border-color: #a4ddf8; }
+.lab-settings output { color: var(--cyan); }
+.diagram img { object-fit: contain; }
+.pagehead { padding-top: clamp(45px,7vw,90px); }
+.section + .section:not(.explore) { border-top: 1px solid #294258; }
+.pipeline { margin: 22px 0; border: 1px solid var(--border); border-radius: 14px; background: #101f31; overflow: hidden; }
+.pipeline-stage-list { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px; border-bottom: 1px solid var(--border); }
+.pipeline-stage-list button { background: #1d384f; border-color: #58758c; color: var(--ink); }
+.pipeline-stage-list button[aria-pressed=true] { background: #a4ddf8; color: #0d2337; }
+.pipeline-step { padding: 22px; }
+.pipeline-step[hidden], .pipeline-stage-list[hidden] { display: none; }
+.pipeline-step p { color: var(--body); }
+.pipeline-step nav { gap: 12px; }
+.pipeline-step nav a { padding: 0; }
+.pipeline-art img { aspect-ratio:16/9; object-fit:cover; }
+@media(max-width:570px){.hero-editorial h1{font-size:clamp(2.35rem,9vw,3.5rem)}.photo-lead figcaption{font-size:.72rem}.pipeline-stage-list button{flex:1 0 40%}.table-wrap{max-width:100%}}
