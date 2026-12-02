@@ -238,3 +238,5 @@ footer small { color: #a5bbcf; }
 .pipeline-step nav a { padding: 0; }
 .pipeline-art img { aspect-ratio:16/9; object-fit:cover; }
 @media(max-width:570px){.hero-editorial h1{font-size:clamp(2.35rem,9vw,3.5rem)}.photo-lead figcaption{font-size:.72rem}.pipeline-stage-list button{flex:1 0 40%}.table-wrap{max-width:100%}}
+
+.photo-lead img[src="ay-cliffs-uralsplav.webp"] { height: auto; object-fit: contain; }
