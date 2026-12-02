@@ -1,4 +1,6 @@
+import argparse
 import json
+import sqlite3
 from pathlib import Path
 import socket
 import subprocess
@@ -16,7 +18,7 @@ from project_paths import SETTINGS
 
 
 HOST = "127.0.0.1"
-PORT = 8767
+PORT = 8967
 ORIGIN = f"http://{HOST}:{PORT}"
 ACTIONS = {"/start/counter": "counter.py", "/start/wifi": "dashboard.py"}
 PAGES = {
@@ -59,9 +61,15 @@ def launcher_handler(spawn=subprocess.Popen, config_path=SETTINGS / "config.json
                 return
             path = urlsplit(self.path).path
             if path == "/api/overview":
-                self.send_json(read_overview())
+                try:
+                    self.send_json(read_overview())
+                except (OSError, sqlite3.Error):
+                    self.send_json({"error": "Журнал временно недоступен."}, 503)
             elif path == "/api/settings":
-                self.send_json(settings(config_path))
+                try:
+                    self.send_json(settings(config_path))
+                except (OSError, ValueError, KeyError, TypeError):
+                    self.send_json({"error": "Проверьте настройки счётчика."}, 503)
             elif path == "/help":
                 content = (ROOT / "connection_guide.html").read_text(encoding="utf-8-sig")
                 self.send_data(200, "text/html; charset=utf-8",
@@ -125,6 +133,9 @@ class LauncherServer(ThreadingHTTPServer):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-browser", action="store_true")
+    options = parser.parse_args()
     try:
         server = LauncherServer((HOST, PORT), launcher_handler())
     except OSError as error:
@@ -132,10 +143,14 @@ def main():
         if error.errno not in (48, 98, 10048) and getattr(error, "winerror", None) != 10048:
             raise
         with socket.create_connection((HOST, PORT), timeout=2):
+            pass
+        if not options.no_browser:
             webbrowser.open(ORIGIN)
         return
     with server:
-        webbrowser.open(ORIGIN)
+        print(ORIGIN, flush=True)
+        if not options.no_browser:
+            webbrowser.open(ORIGIN)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -45,12 +45,16 @@ def summarize(paths):
     for path in paths:
         with path.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
-                if row.get("inside") is None:
+                attraction = row.get("attraction")
+                if not attraction or not row.get("timestamp"):
                     continue
-                attraction = row["attraction"]
-                peak[attraction] = max(peak[attraction], int(row["inside"]))
-                if row.get("direction") in ("in", "out"):
+                try:
                     time = datetime.fromisoformat(row["timestamp"])
+                    if row.get("inside"):
+                        peak[attraction] = max(peak[attraction], int(row["inside"]))
+                except ValueError:
+                    continue
+                if row.get("direction") in ("in", "out"):
                     hour = time.replace(minute=0, second=0, microsecond=0).isoformat(timespec="minutes")
                     hourly[hour, attraction][row["direction"] == "out"] += 1
     return hourly, peak

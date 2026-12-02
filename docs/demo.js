@@ -1,4 +1,4 @@
-import { LineCounter } from './line-counter.mjs';
+import { LineCounter } from './line-counter.js?v=10';
 
 const canvas = document.querySelector('#view');
 const ctx = canvas.getContext('2d');
@@ -8,6 +8,12 @@ const playButton = document.querySelector('#replay');
 const pauseButton = document.querySelector('#pause');
 const stepButton = document.querySelector('#step');
 const zone = document.querySelector('#zone');
+const initial = document.querySelector('#initial');
+const mask = document.querySelector('#mask');
+const maskLabel = document.querySelector('#mask-label');
+const progress = document.querySelector('#frame-progress');
+const trails = new Map();
+let unreliable = false;
 let selected, timer, counter, index, settings, scenarios, points = [];
 let ins = 0, outs = 0;
 let events = [];
@@ -32,7 +38,27 @@ function render() {
   ctx.fillStyle = '#c5ecff';
   ctx.fillText('СНАРУЖИ', 31, 41);
   ctx.fillText('ВНУТРИ', 411, 41);
+  if (mask.checked) {
+    ctx.fillStyle = '#f17e6848';
+    ctx.strokeStyle = '#ff9b8d';
+    for (const vertices of selected?.excludes ?? []) {
+      ctx.beginPath();
+      ctx.moveTo(...vertices[0]);
+      for (const point of vertices.slice(1)) ctx.lineTo(...point);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
   for (const [id, x, y] of points) {
+    const history = trails.get(id) ?? [];
+    if (history.length > 1) {
+      ctx.strokeStyle = '#79bac3';
+      ctx.beginPath();
+      ctx.moveTo(...history[0]);
+      for (const point of history.slice(1)) ctx.lineTo(...point);
+      ctx.stroke();
+    }
     const color = id === 1 ? '#6bdbff' : '#b5eb89';
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
@@ -48,7 +74,14 @@ function render() {
 function update() {
   document.querySelector('#ins').textContent = ins;
   document.querySelector('#outs').textContent = outs;
-  document.querySelector('#inside').textContent = Math.max(0, ins - outs);
+  const knownInitial = initial.value !== '' && initial.validity.valid;
+  const balance = Number(initial.value) + ins - outs;
+  if (knownInitial && balance < 0) unreliable = true;
+  document.querySelector('#inside').textContent = knownInitial && !unreliable ? balance : '—';
+  document.querySelector('#balance-note').textContent = !knownInitial ? 'Начальная загрузка неизвестна.' :
+    (unreliable ? 'Выходов больше расчётного баланса. Загрузка неизвестна.' : '');
+  progress.max = selected?.frames.length ?? 1;
+  progress.value = index;
   document.querySelector('#log').replaceChildren(...events.slice(-8).reverse().map(text => {
     const row = document.createElement('li');
     row.textContent = text;
@@ -66,6 +99,9 @@ function stop() {
 function advance() {
   const {time, points: next} = selected.frames[index];
   points = next;
+  const visible = new Set(points.map(([id]) => id));
+  for (const id of trails.keys()) if (!visible.has(id)) trails.delete(id);
+  for (const [id, x, y] of points) trails.set(id, [...(trails.get(id) ?? []), [x, y]].slice(-8));
   counter.expire(time);
   for (const [id, x, y] of points) {
     const result = counter.update(id, [x, y], time);
@@ -98,13 +134,17 @@ function play() {
   tick();
 }
 
-function choose(scenario, autoplay = false) {
+function choose(scenario, newScenario = false) {
   stop();
   selected = scenario;
   points = [];
   index = ins = outs = 0;
   events = [];
-  counter = new LineCounter({...settings, zone: Number(zone.value)});
+  trails.clear();
+  unreliable = false;
+  if (newScenario) initial.value = scenario.id === 'out' ? 1 : 0;
+  maskLabel.hidden = !scenario.excludes;
+  counter = new LineCounter({...settings, zone: Number(zone.value), excludes: mask.checked ? scenario.excludes : []});
   for (const button of controls.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.id === selected.id));
   }
@@ -115,7 +155,7 @@ function choose(scenario, autoplay = false) {
   status.textContent = 'Готово к запуску.';
   render();
   update();
-  if (autoplay) play();
+
 }
 
 try {
@@ -127,7 +167,7 @@ try {
     button.type = 'button';
     button.dataset.id = scenario.id;
     button.textContent = scenario.name;
-    button.addEventListener('click', () => choose(scenario,!matchMedia('(prefers-reduced-motion: reduce)').matches));
+    button.addEventListener('click', () => choose(scenario, true));
     controls.append(button);
   }
   stepButton.addEventListener('click', () => { stop(); advance(); });
@@ -142,9 +182,13 @@ try {
     document.querySelector('#zone-value').textContent = zone.value + ' px';
     choose(selected);
   });
+  mask.addEventListener('change', () => choose(selected));
+  initial.addEventListener('change', () => choose(selected));
   zone.disabled = false;
+  initial.disabled = false;
+  mask.disabled = false;
   document.querySelector('#reset').disabled = false;
-  choose(scenarios[0]);
+  choose(scenarios[0], true);
 } catch (error) {
   status.textContent = 'Не удалось загрузить сценарии. Откройте симулятор по адресу опубликованного сайта.';
   console.error(error);

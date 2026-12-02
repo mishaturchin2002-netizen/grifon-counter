@@ -1,6 +1,6 @@
 # Источники и лицензии компонентов
 
-- **Ultralytics YOLO**: AGPL-3.0 и вариант Enterprise по документам поставщика. Подробности о моделях, вариантах лицензирования и условиях использования см. на [странице Ultralytics](https://www.ultralytics.com/license). Веса скачиваются при запуске, в этом репозитории они не хранятся.
+- **Ultralytics YOLO**: AGPL-3.0 и вариант Enterprise по документам поставщика. Подробности о моделях, вариантах лицензирования и условиях использования см. на [странице Ultralytics](https://www.ultralytics.com/license). Установщик загружает веса из [релиза Ultralytics Assets v8.3.0](https://github.com/ultralytics/assets/releases/tag/v8.3.0) с проверкой SHA-256. Веса и экспортированные модели хранятся в локальной установке.
 - **OpenCV 4.x**: [Apache 2.0 для OpenCV 4.5+](https://opencv.org/license/). Для скриптов сборки и компонентов колеса см. раздел [Licensing в opencv-python](https://github.com/opencv/opencv-python#licensing).
 - **lap**: условия в [репозитории проекта](https://github.com/gatagat/lap).
 - **XlsxWriter**: [BSD 2-Clause](https://github.com/jmcnamara/XlsxWriter/blob/main/LICENSE.txt).

@@ -16,7 +16,7 @@ def orient_line(line, mirrored):
                 inside_side=-line["inside_side"], mirrored=mirrored)
 
 
-def choose_profile(profiles):
+def choose_profile(profiles, initial_counts):
     root = tk.Tk()
     root.title("Грифон — место подсчёта")
     root.resizable(False, False)
@@ -35,19 +35,36 @@ def choose_profile(profiles):
     selection.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(6, 16))
     selection.current(0)
     mirrored = tk.BooleanVar()
+    inside_text = tk.StringVar()
 
     def update_mirror(_event=None):
-        mirrored.set(profiles[selection.get()].get("mirrored", False))
+        name = selection.get()
+        mirrored.set(profiles[name].get("mirrored", False))
+        value = initial_counts[name]
+        inside_text.set("" if value is None else str(value))
 
     selection.bind("<<ComboboxSelected>>", update_mirror)
     update_mirror()
     ttk.Checkbutton(frame, text="Отразить по горизонтали", variable=mirrored).grid(
         row=2, column=0, columnspan=3, sticky="w", pady=(0, 12))
+    ttk.Label(frame, text="Уже внутри (пусто, если неизвестно)").grid(
+        row=3, column=0, columnspan=2, sticky="w", pady=(0, 8))
+    ttk.Entry(frame, textvariable=inside_text, width=10).grid(row=3, column=2, sticky="ew", pady=(0, 8))
     result = None
 
     def finish(action, name):
         nonlocal result
-        result = action, name, mirrored.get()
+        initial = None
+        value = inside_text.get().strip()
+        if action != "video" and value:
+            try:
+                initial = int(value)
+                if initial < 0:
+                    raise ValueError
+            except ValueError:
+                status.set("Введите целое число от 0 или оставьте поле пустым.")
+                return
+        result = action, name, mirrored.get(), initial
         root.destroy()
 
     def create():
@@ -72,16 +89,16 @@ def choose_profile(profiles):
 
     status = tk.StringVar()
     ttk.Button(frame, text="Начать подсчёт",
-               command=lambda: finish("start", selection.get())).grid(row=3, column=0, padx=(0, 6))
+               command=lambda: finish("start", selection.get())).grid(row=4, column=0, padx=(0, 6))
     ttk.Button(frame, text="Изменить линию",
-               command=lambda: finish("edit", selection.get())).grid(row=3, column=1, padx=(0, 6))
-    ttk.Button(frame, text="Создать калибровку", command=create).grid(row=3, column=2)
-    ttk.Label(frame, textvariable=status).grid(row=4, column=0, columnspan=3, sticky="w")
+               command=lambda: finish("edit", selection.get())).grid(row=4, column=1, padx=(0, 6))
+    ttk.Button(frame, text="Создать калибровку", command=create).grid(row=4, column=2)
+    ttk.Label(frame, textvariable=status).grid(row=5, column=0, columnspan=3, sticky="w")
     ttk.Button(frame, text="Проверить видео", command=select_video).grid(
-        row=5, column=0, columnspan=3, sticky="w", pady=(12, 0))
+        row=6, column=0, columnspan=2, sticky="w", pady=(12, 0))
     ttk.Button(frame, text="Подключение",
                command=lambda: webbrowser.open((ROOT / "connection_guide.html").as_uri())).grid(
-                   row=5, column=2, sticky="e", pady=(12, 0))
+                   row=6, column=2, sticky="e", pady=(12, 0))
     root.mainloop()
     return result
 
@@ -94,18 +111,24 @@ def launch(config, config_path, live):
     profiles = {default_name: config["line"]}
     if path.exists():
         profiles.update(json.loads(path.read_text(encoding="utf-8-sig")))
+    place_settings = config.get("place_settings", {})
     while True:
-        choice = choose_profile(profiles)
+        initial_counts = {name: place_settings.get(name, {}).get("initial_inside", config.get("initial_inside"))
+                          for name in profiles}
+        choice = choose_profile(profiles, initial_counts)
         if choice is None:
             return
-        action, name, mirrored = choice
+        action, name, mirrored, initial = choice
         if action == "video":
             if play_test_video(config, Path(name), live, mirrored=mirrored):
                 return
             continue
         previous = profiles.get(name, config["line"])
         line = orient_line(previous, mirrored)
-        selected = dict(config, attraction=name, line=line)
+        overrides = place_settings.get(name, {})
+        allowed = ("source", "width", "height", "initial_inside", "capacity", "anchor", "count_region", "latest_frames")
+        selected = dict(config, **{key: overrides[key] for key in allowed if key in overrides})
+        selected.update(attraction=name, line=line)
         if action != "start":
             calibrated = live(selected, False, calibrating=True)
             if calibrated is None:
@@ -114,6 +137,7 @@ def launch(config, config_path, live):
         if line != previous or action == "new":
             profiles[name] = line
             write_config(path, profiles)
+        selected["initial_inside"] = initial
         live(selected, False)
         return
 

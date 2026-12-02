@@ -6,6 +6,7 @@ from ipaddress import IPv4Address
 import json
 import secrets
 import socket
+import sqlite3
 import webbrowser
 from collections import Counter
 from datetime import datetime, timedelta
@@ -13,11 +14,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from camera_status import live_status
+from event_store import csv_field, read_records
 from stats import DATA
 from project_paths import SETTINGS
 
 
 ROOT = Path(__file__).resolve().parent
+DIAGNOSTICS = {
+    "negative_balance": "Выходов больше, чем людей по расчёту",
+    "source_lost": "Перестали поступать кадры с источника видео",
+    "source_restored": "Источник видео восстановлен",
+    "recovery_failed": "Восстановить источник видео не удалось",
+    "resolution_changed": "Изменился размер кадра. Проверьте калибровку",
+    "tracking_failed": "Ошибка обработки кадра",
+    "video_truncated": "Чтение файла остановилось раньше ожидаемого конца",
+}
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
@@ -29,35 +41,108 @@ ASSETS = {
 }
 
 
-def read_logs(folder, filename):
+def read_logs(folder, filename, skip_sessions=()):
     rows = []
     for path in sorted(folder.glob(f"*/{filename}")):
+        if path.parent.name in skip_sessions:
+            continue
         with path.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 if any(row.get(field) is None for field in ("timestamp", "attraction", "entered", "exited", "inside")):
                     continue
-                rows.append(dict(time=datetime.fromisoformat(row["timestamp"]).replace(tzinfo=None),
-                                 place=row["attraction"], session=path.parent.name,
-                                 track=row.get("track_id"), direction=row.get("direction"),
-                                 entered=int(row["entered"]), exited=int(row["exited"]), inside=int(row["inside"])))
+                direction = row.get("direction")
+                if filename == "events.csv" and direction not in ("in", "out"):
+                    continue
+                try:
+                    rows.append(dict(time=datetime.fromisoformat(row["timestamp"]).replace(tzinfo=None),
+                                     place=row["attraction"], session=path.parent.name,
+                                     track=row.get("track_id"), direction=direction,
+                                     entered=int(row["entered"]), exited=int(row["exited"]),
+                                     inside=int(row["inside"]) if row["inside"] else None))
+                except ValueError:
+                    continue
     return sorted(rows, key=lambda row: row["time"], reverse=True)
+
+
+def occupancy_period(rows, start, end):
+    previous = {}
+    known_seconds = 0.
+    person_seconds = 0.
+    high_seconds = 0.
+    capacity_seconds = 0.
+    peak = peak_time = None
+    for row in sorted(rows, key=lambda row: (row["time"], row.get("sequence", 0))):
+        now, count = row["time"], row["inside"]
+        earlier = previous.get(row["session"])
+        previous[row["session"]] = row
+        if earlier is not None and earlier["inside"] is not None:
+            begin = max(earlier["time"], start) if start else earlier["time"]
+            stop = min(now, end) if end else now
+            if stop > begin:
+                duration = (stop - begin).total_seconds()
+                known_seconds += duration
+                person_seconds += duration * earlier["inside"]
+                if earlier.get("capacity") is not None:
+                    capacity_seconds += duration
+                    if earlier["inside"] > earlier["capacity"]:
+                        high_seconds += duration
+                if peak is None or earlier["inside"] > peak:
+                    peak, peak_time = earlier["inside"], begin
+        if count is not None and (start is None or now >= start) and (end is None or now < end):
+            if peak is None or count > peak:
+                peak, peak_time = count, now
+    return dict(peak=peak, peak_time=peak_time,
+                average=round(person_seconds / known_seconds, 2) if known_seconds else None,
+                occupancy_known_seconds=round(known_seconds, 2),
+                above_capacity_s=round(high_seconds, 2) if capacity_seconds else None)
+
+
+def mean_occupancy(rows, start, end):
+    result = occupancy_period(rows, start, end)
+    return result["peak"], result["average"], result["occupancy_known_seconds"]
+
+
+def filtered_csv(result):
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream)
+    writer.writerow(["timestamp", "attraction", "session", "track_id", "direction", "entered", "exited", "inside"])
+    for row in reversed(result["events"]):
+        writer.writerow([row["time"].isoformat(), csv_field(row["place"]), csv_field(row["session"]),
+                         csv_field(row["track"]), row["direction"], row["entered"], row["exited"], row["inside"]])
+    return stream.getvalue().encode("utf-8-sig")
 
 
 def dashboard(query, data=DATA):
     mode = query.get("mode", "work")
-    if mode not in ("work", "test"):
+    if mode not in ("work", "test", "demo"):
         raise ValueError("Неизвестный тип данных.")
     start = datetime.fromisoformat(query["from"]) if query.get("from") else None
-    end = datetime.fromisoformat(query["to"]) + timedelta(minutes=1) if query.get("to") else None
+    try:
+        end = datetime.fromisoformat(query["to"]) + timedelta(minutes=1) if query.get("to") else None
+    except OverflowError:
+        raise ValueError("Конец периода вне диапазона.") from None
     if any(value and value.tzinfo is not None for value in (start, end)):
         raise ValueError("Выберите местное время.")
     if start and end and start >= end:
         raise ValueError("Конец периода должен быть позже начала.")
 
-    folder = data / "video-tests" if mode == "test" else data
-    events = read_logs(folder, "events.csv")
-    loads = read_logs(folder, "load.csv")
-    places = sorted({row["place"] for row in events + loads})
+    folder = {"work": data, "test": data / "video-tests", "demo": data / "demo"}[mode]
+    known, records, diagnostics, corrections = read_records(folder, include_diagnostics=True, include_corrections=True)
+    events = read_logs(folder, "events.csv", known)
+    loads = read_logs(folder, "load.csv", known)
+    for record in records:
+        row = dict(time=datetime.fromisoformat(record["timestamp"]).replace(tzinfo=None),
+                   place=record["attraction"], session=record["session"], track=record["track_id"],
+                   direction=record["direction"], entered=record["entered"], exited=record["exited"],
+                   inside=record["inside"], capacity=record["capacity"], sequence=record["seq"])
+        (events if row["direction"] else loads).append(row)
+    events.sort(key=lambda row: row["time"], reverse=True)
+    loads.sort(key=lambda row: row["time"], reverse=True)
+    live = live_status(folder, query.get("place")) if mode in ("work", "demo") else None
+    places = {row["place"] for row in events + loads}
+    if live and live["place"]:
+        places.add(live["place"])
+    places = sorted(places)
     place = query.get("place")
     session_id = query.get("session")
     sessions = sorted({row["session"] for row in events + loads if not place or row["place"] == place}, reverse=True)
@@ -66,17 +151,53 @@ def dashboard(query, data=DATA):
         return ((not place or row["place"] == place) and (not session_id or row["session"] == session_id)
                 and (start is None or row["time"] >= start) and (end is None or row["time"] < end))
 
+    def same_scope(row):
+        return (not place or row["place"] == place) and (not session_id or row["session"] == session_id)
+
+    period = occupancy_period([row for row in events + loads if same_scope(row)], start, end)
+    previous = None
+    if start and end and not session_id:
+        try:
+            previous_start = start - (end - start)
+        except OverflowError:
+            previous_start = datetime.min
+        previous = Counter(row["direction"] for row in events if same_scope(row) and previous_start <= row["time"] < start)
     events = [row for row in events if matches(row)]
     loads = [row for row in loads if matches(row)]
+    issues = [
+        dict(time=datetime.fromisoformat(row["timestamp"]).replace(tzinfo=None), place=row["attraction"],
+             session=row["session"], message=DIAGNOSTICS.get(row["code"], "Событие диагностики"))
+        for row in diagnostics
+    ]
+    issues = [row for row in issues if matches(row)]
+    adjustments = [
+        dict(time=datetime.fromisoformat(row["timestamp"]).replace(tzinfo=None), place=row["attraction"],
+             session=row["session"], previous=row["previous"], corrected=row["corrected"], reason=row["reason"])
+        for row in corrections
+    ]
+    adjustments = [row for row in adjustments if matches(row)]
     counts = Counter(row["direction"] for row in events)
     hourly = {}
+    daily = {}
+    places_total = {}
     for row in reversed(events):
         hour = row["time"].replace(minute=0, second=0, microsecond=0)
         bucket = hourly.setdefault(hour, dict(incoming=0, outgoing=0))
-        bucket["incoming" if row["direction"] == "in" else "outgoing"] += 1
+        field = "incoming" if row["direction"] == "in" else "outgoing"
+        bucket[field] += 1
+        daily.setdefault(hour.replace(hour=0), dict(incoming=0, outgoing=0))[field] += 1
+        places_total.setdefault(row["place"], dict(incoming=0, outgoing=0))[field] += 1
+    series = []
+    if session_id or len({r["session"] for r in events + loads}) <= 1:
+        current = sorted(events + loads, key=lambda row: (row["time"], row.get("sequence", 0)))
+        series = [{"time": row["time"], "inside": row["inside"]} for row in current[-250:]]
     return dict(mode=mode, places=places, sessions=sessions, events=events, loads=loads,
                 incoming=counts["in"], outgoing=counts["out"],
-                peak=max((row["inside"] for row in events + loads), default=None),
+                **period, series=series,
+                place_totals=[dict(place=name, **totals) for name, totals in sorted(places_total.items())],
+                previous=(dict(incoming=previous["in"], outgoing=previous["out"]) if previous is not None else None),
+                live=live, diagnostics=issues, corrections=adjustments,
+                daily=[dict(time=time, **bucket) for time, bucket in daily.items()],
                 hourly=[dict(time=time, **bucket) for time, bucket in hourly.items()])
 
 
@@ -94,12 +215,16 @@ def workbook(result, query):
         summary.set_column("B:B", 37)
         summary.write_row(0, 0, ["Показатель", "Значение"], heading)
         for index, (label, value) in enumerate([
-            ("Тип", "Видеотесты" if result["mode"] == "test" else "Рабочие сеансы"),
+            ("Тип", {"work": "Рабочие сеансы", "test": "Видеотесты", "demo": "Демонстрационные данные"}[result["mode"]]),
             ("Начало", datetime.fromisoformat(query["from"]) if query.get("from") else "Любое"),
             ("Конец включительно", datetime.fromisoformat(query["to"]) if query.get("to") else "Любое"),
             ("Место", query.get("place") or "Все места"), ("Сеанс", query.get("session") or "Все сеансы"),
             ("Входы", result["incoming"]), ("Выходы", result["outgoing"]),
             ("Пик по журналу", result["peak"]),
+            ("Первое наблюдение пика", result["peak_time"]),
+            ("Известное время сверх вместимости, с", result["above_capacity_s"]),
+            ("Среднее по известным интервалам", result["average"]),
+            ("Длительность известных интервалов, с", result["occupancy_known_seconds"]),
         ], start=1):
             summary.write(index, 0, label)
             summary.write(index, 1, value, date_minute if isinstance(value, datetime) else None)
@@ -125,10 +250,19 @@ def workbook(result, query):
         sheet("Срезы загрузки", ["Время", "Место", "Сеанс", "Входы за сеанс", "Выходы за сеанс", "Внутри"],
               [(row["time"], row["place"], row["session"], row["entered"], row["exited"], row["inside"])
                for row in result["loads"]], (24, 35, 30, 18, 19, 12))
+        sheet("Диагностика", ["Время", "Место", "Сеанс", "Событие"],
+              [(row["time"], row["place"], row["session"], row["message"])
+               for row in result["diagnostics"]], (24, 35, 30, 57))
+        sheet("По дням", ["День", "Входы", "Выходы"],
+              [(row["time"], row["incoming"], row["outgoing"]) for row in result["daily"]],
+              (23, 14, 14), book.add_format({"num_format": "dd.mm.yyyy"}))
+        sheet("Корректировки", ["Время", "Место", "Сеанс", "Было", "Стало", "Причина"],
+              [(row["time"], row["place"], row["session"], row["previous"], row["corrected"], row["reason"])
+               for row in result["corrections"]], (24, 35, 30, 14, 14, 57))
     return buffer.getvalue()
 
 
-def handler_for(key=None):
+def handler_for(key=None, data=DATA):
     class DashboardHandler(BaseHTTPRequestHandler):
         def log_message(self, *_args):
             pass
@@ -146,6 +280,13 @@ def handler_for(key=None):
             self.wfile.write(payload)
 
         def do_GET(self):
+            host, port = self.server.server_address[:2]
+            allowed_hosts = {f"{host}:{port}"}
+            if host == "127.0.0.1":
+                allowed_hosts.add(f"localhost:{port}")
+            if self.headers.get("Host") not in allowed_hosts:
+                self.send_error(403)
+                return
             url = urlsplit(self.path)
             query = {name: values[0] for name, values in parse_qs(url.query).items()}
             if url.path == "/help":
@@ -157,23 +298,31 @@ def handler_for(key=None):
                 name, mime = ASSETS[url.path]
                 self.send_data(200, mime, (ROOT / "dashboard_web" / name).read_bytes())
                 return
-            if url.path not in ("/api/data", "/api/excel"):
+            if url.path not in ("/api/data", "/api/excel", "/api/csv"):
                 self.send_error(404)
                 return
             if key and not hmac.compare_digest(self.headers.get("X-Grifon-Key", "").encode(), key.encode()):
                 self.send_data(401, "text/plain; charset=utf-8", "Введите ключ из окна панели.".encode())
                 return
             try:
-                result = dashboard(query)
+                result = dashboard(query, data)
             except ValueError as error:
                 self.send_data(400, "text/plain; charset=utf-8", str(error).encode())
                 return
-            if url.path == "/api/excel":
+            except (OSError, sqlite3.Error):
+                self.send_data(503, "text/plain; charset=utf-8", "Журнал временно недоступен.".encode())
+                return
+            if url.path == "/api/csv":
+                self.send_data(200, "text/csv; charset=utf-8", filtered_csv(result), "grifon-events.csv")
+            elif url.path == "/api/excel":
                 self.send_data(200, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                workbook(result, query), "grifon.xlsx")
             else:
                 result["event_count"] = len(result["events"])
                 result["events"] = result["events"][:250]
+                del result["loads"]
+                result["diagnostics"] = result["diagnostics"][:50]
+                result["corrections"] = result["corrections"][:50]
                 self.send_data(200, "application/json; charset=utf-8",
                                json.dumps(result, default=str, ensure_ascii=False).encode())
 
@@ -183,8 +332,9 @@ def handler_for(key=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--wifi", action="store_true")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=9065)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--data-dir", type=Path, default=DATA, help="An isolated alternative journal folder.")
     args = parser.parse_args()
     host = "127.0.0.1"
     key = None
@@ -209,6 +359,7 @@ def main():
         if host not in addresses:
             parser.error("Choose a local address shown above.")
         key_file = SETTINGS / "Локальный доступ" / ".dashboard-access-key"
+        key_file.parent.mkdir(parents=True, exist_ok=True)
         try:
             with key_file.open("x", encoding="ascii") as stream:
                 stream.write(secrets.token_urlsafe(18))
@@ -218,7 +369,7 @@ def main():
         if len(key) < 20:
             parser.error("The saved access key is invalid.")
         print(f"Access key: {key}", flush=True)
-    with ThreadingHTTPServer((host, args.port), handler_for(key)) as server:
+    with ThreadingHTTPServer((host, args.port), handler_for(key, args.data_dir)) as server:
         if args.wifi:
             from calibrate_line import write_config
 

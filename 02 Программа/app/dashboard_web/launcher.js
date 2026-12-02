@@ -36,7 +36,10 @@ async function refreshOverview() {
         if (!response.ok) throw new Error();
         const overview = await response.json();
         system.dataset.state = overview.active ? "active" : "waiting";
-        systemLabel.textContent = overview.active ? "Система активна. Камера подключена" : "Ожидание запуска";
+        if (overview.state === "reconnecting") systemLabel.textContent = "Переподключаем камеру";
+        else if (!overview.active) systemLabel.textContent = "Ожидание запуска";
+        else if (overview.inside == null) systemLabel.textContent = "Камера подключена. Число людей внутри неизвестно";
+        else systemLabel.textContent = "Система активна. Камера подключена";
         updateNumber("today-in", overview.incoming);
         updateNumber("today-out", overview.outgoing);
         updateNumber("today-inside", overview.inside);

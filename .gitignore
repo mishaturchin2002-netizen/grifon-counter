@@ -10,3 +10,11 @@ __pycache__/
 *.pt
 *.xlsx
 
+operator-profiles.json
+*.sqlite3*
+*.db
+*.onnx
+**/models/*_openvino_model/
+*.avi
+*.mov
+*.mkv

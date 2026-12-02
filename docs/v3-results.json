@@ -1,0 +1,213 @@
+{
+  "build": "vNext.3",
+  "clip_frames": 422,
+  "annotation_events": 6,
+  "tolerance_s": 1,
+  "scope": "Один полный комнатный ролик, квадратный вход 320, общая линия и ByteTrack",
+  "engine_runs": [
+    {
+      "name": "PyTorch 320",
+      "repeat": 1,
+      "frames": 422,
+      "entered": 4,
+      "exited": 4,
+      "processing_fps": 37.23,
+      "frame_median_ms": 19.55,
+      "frame_p95_ms": 25.84,
+      "process_cpu_pct": 30.6,
+      "peak_sampled_rss_mib": 532.5,
+      "dropped_frames": 0,
+      "accuracy": {
+        "in": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.139
+        },
+        "out": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.394
+        }
+      }
+    },
+    {
+      "name": "ONNX Runtime 320",
+      "repeat": 1,
+      "frames": 422,
+      "entered": 4,
+      "exited": 4,
+      "processing_fps": 54.53,
+      "frame_median_ms": 11.15,
+      "frame_p95_ms": 13.63,
+      "process_cpu_pct": 31.2,
+      "peak_sampled_rss_mib": 533.1,
+      "dropped_frames": 0,
+      "accuracy": {
+        "in": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.139
+        },
+        "out": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.394
+        }
+      }
+    },
+    {
+      "name": "OpenVINO 320",
+      "repeat": 1,
+      "frames": 422,
+      "entered": 4,
+      "exited": 4,
+      "processing_fps": 44.82,
+      "frame_median_ms": 14.42,
+      "frame_p95_ms": 18.37,
+      "process_cpu_pct": 21.4,
+      "peak_sampled_rss_mib": 597.8,
+      "dropped_frames": 0,
+      "accuracy": {
+        "in": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.139
+        },
+        "out": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.394
+        }
+      }
+    },
+    {
+      "name": "OpenVINO 320",
+      "repeat": 2,
+      "frames": 422,
+      "entered": 4,
+      "exited": 4,
+      "processing_fps": 18.84,
+      "frame_median_ms": 40.5,
+      "frame_p95_ms": 52.59,
+      "process_cpu_pct": 14.9,
+      "peak_sampled_rss_mib": 595.9,
+      "dropped_frames": 0,
+      "accuracy": {
+        "in": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.139
+        },
+        "out": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.394
+        }
+      }
+    },
+    {
+      "name": "ONNX Runtime 320",
+      "repeat": 2,
+      "frames": 422,
+      "entered": 4,
+      "exited": 4,
+      "processing_fps": 17.03,
+      "frame_median_ms": 45.71,
+      "frame_p95_ms": 65.73,
+      "process_cpu_pct": 29.6,
+      "peak_sampled_rss_mib": 531.2,
+      "dropped_frames": 0,
+      "accuracy": {
+        "in": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.139
+        },
+        "out": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.394
+        }
+      }
+    },
+    {
+      "name": "PyTorch 320",
+      "repeat": 2,
+      "frames": 422,
+      "entered": 4,
+      "exited": 4,
+      "processing_fps": 20.0,
+      "frame_median_ms": 41.74,
+      "frame_p95_ms": 49.22,
+      "process_cpu_pct": 23.6,
+      "peak_sampled_rss_mib": 529.4,
+      "dropped_frames": 0,
+      "accuracy": {
+        "in": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.139
+        },
+        "out": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "mean_abs_error_s": 0.394
+        }
+      }
+    }
+  ],
+  "series": {
+    "sessions": 6,
+    "elapsed_s": 135.86,
+    "frames": 2532,
+    "integrity": "ok"
+  }
+}

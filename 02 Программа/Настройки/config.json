@@ -1,5 +1,5 @@
 {
-  "attraction": "skalodrom",
+  "attraction": "Учебная площадка",
   "source": 0,
   "width": 1280,
   "height": 720,
@@ -23,6 +23,7 @@
   "max_gap_sec": 2,
   "state_ttl_sec": 5,
   "snapshot_minutes": 5,
-  "initial_inside": 0,
-  "anchor": "center"
+  "initial_inside": null,
+  "anchor": "center",
+  "latest_frames": true
 }

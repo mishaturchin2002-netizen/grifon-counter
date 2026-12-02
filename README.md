@@ -1,101 +1,51 @@
-# GRIFON Counter
+<img src="docs/wing.png" width="54" alt="">
 
-Счётчик проходов по видео для экстрим-парка · ИКаР-КОД 2026/27
+# Грифон Counter
 
-Для выбранного прохода используются существующая или серийная камера, компьютер, питание и локальная сеть. Место камеры и способ установки согласуются с парком.
+Учёт проходов по видео для экстрим-парка · ИКаР-КОД 2026–2027.
 
-[![Project checks](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml/badge.svg)](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml)
+**[Сайт проекта](https://mishaturchin2002-netizen.github.io/grifon-counter/)** · [Симулятор](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Испытания](https://mishaturchin2002-netizen.github.io/grifon-counter/field.html) · [Материалы](https://mishaturchin2002-netizen.github.io/grifon-counter/materials.html)
 
-[**Конкурсный сайт**](https://mishaturchin2002-netizen.github.io/grifon-counter/) · [О проекте и парке](https://mishaturchin2002-netizen.github.io/grifon-counter/about.html) · [**Симулятор**](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Материалы к защите](https://mishaturchin2002-netizen.github.io/grifon-counter/materials.html)
+В vNext.3 оператор выбирает источник, определяет линию и зоны на кадре, запускает подсчёт и сверяет расчётную загрузку в одном окне. Проходы и корректировки сохраняются в SQLite. Локальная панель показывает график загрузки и выгружает CSV или Excel по фильтрам.
 
-![Большие Айские притёсы](docs/ay-cliffs.webp)
+![Окно оператора во время контрольного прогона. Видеокадр пикселизирован.](docs/screenshots/operator-v3.png)
 
-Фото: [Datrushkevich](https://commons.wikimedia.org/wiki/File:Большие_Притесы_на_реке_Ай.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Уменьшено и перекодировано в WebP.
+## Запуск на Windows
 
-| Часть проекта | Что открывать |
-| --- | --- |
-| Программа на Windows | Камера или видео, калибровка, локальная панель и XLSX |
-| Сайт для жюри | Шесть сценариев, схемы и результаты стенда |
-| Репозиторий | Исходники, документация, сценарии и проверки |
-
-## Что уже работает
-
-| Возможность | Как показать |
-| --- | --- |
-| Вход, выход, загрузка | Сделайте проход в каждую сторону, затем пройдите рядом с линией |
-| Профили калибровки | Поставьте две точки, отметьте внутреннюю сторону, сохраните профиль |
-| Камера или видеофайл | Выберите источник в меню запуска |
-| История и отчёты | Откройте панель, укажите период и скачайте Excel |
-
-Учебная симуляция открывается в браузере без установки. На прототипе проверили одиночные проходы, движение около линии, пробный сценарий с двумя людьми и запуск с видеофайлом. Точность на установленной камере парка предстоит измерить.
-
-## Быстрый запуск · Windows
-
-1. Установите **Python 3.12** и скачайте проект целиком через **Code → Download ZIP**.
-2. Распакуйте ZIP. В папке `02 Программа/app` выполните `setup.bat`.
-3. Откройте `run_grifon.bat`, выберите источник и профиль. Сохраните калибровку и начните подсчёт.
-4. Нажмите **Q** или **Esc** в окне счётчика, чтобы закончить сеанс. Журналы появятся в `03 Журналы и отчёты`.
-
-При первом запуске YOLO загружает веса. Для просмотра на телефоне откройте в локальной панели «Подключить телефон» и следуйте инструкции.
-
-[Подробная инструкция и диагностика](guide/installation.md)
-
-## Как система считает проходы
-
-[![Концептуальная иллюстрация движения вдоль рамок и линии](docs/tracking-concept.webp)](https://mishaturchin2002-netizen.github.io/grifon-counter/system.html#data-flow)
-
-[**Разобрать по этапам →**](https://mishaturchin2002-netizen.github.io/grifon-counter/system.html#data-flow) · [Симулятор траекторий](https://mishaturchin2002-netizen.github.io/grifon-counter/demo.html) · [Сравнение 54 наборов настроек](https://mishaturchin2002-netizen.github.io/grifon-counter/field.html#study)
-
-| Этап | Что передаём дальше | Код |
-| --- | --- | --- |
-| Кадр | Рамки людей и опорные точки | [counter.py](02%20Программа/app/counter.py) |
-| Трек | Координаты и временный ID | [цикл YOLO и ByteTrack](02%20Программа/app/counter.py) |
-| Событие | Направление подтверждённого перехода | [line_counter.py](02%20Программа/app/line_counter.py) |
-| Отчёт | CSV, отчёт за период и Excel | [stats.py](02%20Программа/app/stats.py) · [dashboard.py](02%20Программа/app/dashboard.py) |
-
-
-![Поток данных от видео до отчёта](docs/architecture.svg)
-
-YOLOv8n находит людей, ByteTrack присваивает временные ID, а LineCounter подтверждает переход по обе стороны конечного отрезка. Полоса вокруг линии помогает отсеять колебания опорной точки. События сохраняются по сеансам.
-
-## Карта исходников
-
-| Файл | За что отвечает |
-| --- | --- |
-| [counter.py](02%20Программа/app/counter.py) | Чтение кадров, YOLOv8n, ID ByteTrack и цикл обработки |
-| [line_counter.py](02%20Программа/app/line_counter.py) | Сторона линии, фильтр колебаний и подтверждение пересечения |
-| [calibrate_line.py](02%20Программа/app/calibrate_line.py) | Настройка линии и определение внутренней стороны |
-| [profile_launcher.py](02%20Программа/app/profile_launcher.py) | Хранение профилей и запуск выбранного источника |
-| [stats.py](02%20Программа/app/stats.py) | Журналы сеансов и HTML-отчёт |
-| [dashboard.py](02%20Программа/app/dashboard.py) | Локальная веб-панель и выгрузка Excel |
-| [docs](docs/) | Сайт для жюри, схемы и учебная симуляция |
-
-## Как считать точность
-
-Сначала вручную отмечаем время и направление проходов на контрольной записи. Затем прогоняем её через счётчик с сохранённой калибровкой и сопоставляем события. Отдельно считаем пропуски, лишние события и ошибки направления. ID ByteTrack существует в рамках трека, а значение «Внутри» зависит от начальной загрузки и полноты регистрации проходов.
-
-![Вариант ракурса и расположения контрольной линии](docs/installation.svg)
-
-
-## Документация и проверки
-
-- [Алгоритм и источники ошибок](guide/algorithm.md)
-- [Методика и результаты стенда](guide/validation.md)
-- [Установка и диагностика](guide/installation.md)
-- [Зависимости, источники и лицензии](guide/attribution.md)
-
-[Учебные координаты](docs/scenarios.json) используются в симуляторе и в проверках Python и JavaScript. В этих сценариях YOLO и ByteTrack не запускаются. Просмотреть [запуски проверок](https://github.com/mishaturchin2002-netizen/grifon-counter/actions/workflows/checks.yml).
+1. Установите Python 3.12 и скачайте ZIP репозитория через **Code → Download ZIP**.
+2. В распакованной папке выполните команду в PowerShell. Она создаёт своё окружение, ставит зависимости и загружает проверенные веса YOLOv8n из релиза Ultralytics.
+3. Откройте **START-vNext.3.bat**, выберите разрешённый видеофайл и нажмите **«Предпросмотр для калибровки»**. Для конкурсного показа отметьте **«Демонстрационный сеанс»**.
 
 ```powershell
-python -B -m unittest discover -s '02 Программа/app' -p 'test_*.py' -v
-python -B -m unittest discover -s tests -p 'test_*.py' -v
-node --test tests/browser-counter.test.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-## Интерфейсы программы
+Параметр `-Engines` устанавливает и экспортирует необязательные CPU-модели ONNX Runtime и OpenVINO. [Подробная инструкция и разметка видео](guide/installation.md).
 
-| Калибровка линии на учебной сетке | Локальная панель |
-| --- | --- |
-| ![Настройка линии](docs/screenshots/calibration.png) | ![Фильтры и статистика посещаемости](docs/screenshots/dashboard.png) |
+## Как проходит кадр
 
-Цифры на скриншоте панели показывают устройство интерфейса. Полевую точность нужно измерить по ручной разметке записи парка.
+```mermaid
+flowchart LR
+    Source["USB, файл или RTSP"] --> CV["OpenCV и YOLOv8n"]
+    CV --> Track["ByteTrack и опорная точка"]
+    Track --> Line["Линия, ROI и исключения"]
+    Line --> DB["SQLite и расчётная загрузка"]
+    DB --> Report["Локальная панель, CSV и Excel"]
+```
+
+| Модуль | Ответственность |
+|---|---|
+| [operator_app.py](02%20Программа/app/operator_app.py) | Окно оператора и графическая калибровка |
+| [counter.py](02%20Программа/app/counter.py) | Чтение кадров, YOLOv8n и ByteTrack |
+| [line_counter.py](02%20Программа/app/line_counter.py) и [count_region.py](02%20Программа/app/count_region.py) | Геометрия пересечения и области учёта |
+| [event_store.py](02%20Программа/app/event_store.py) | SQLite, корректировки, резервная копия и восстановление |
+| [dashboard.py](02%20Программа/app/dashboard.py) | Локальная статистика и экспорт |
+| [docs](docs/) | Конкурсный сайт, симулятор и стендовые данные |
+
+## Что подтверждено
+
+На полном комнатном ролике из 422 кадров линейный режим vNext.3 нашёл все 6 размеченных проходов. Два дополнительных события возникли при подходе к ноутбуку. Precision — 75%, Recall — 100%, F1 — 85,7%. Повторные замеры движков заметно различались. Полная выборка и условия доступны в [публичных данных](docs/v3-results.json) и [методике](guide/validation.md). Точность на камере парка и работа с живым RTSP требуют отдельной проверки.
+
+Проверки репозитория запускаются через [GitHub Actions](https://github.com/mishaturchin2002-netizen/grifon-counter/actions). Они покрывают Python, совпадение сценариев в браузере и программе, а также целостность ссылок сайта.
+
+[Алгоритм](guide/algorithm.md) · [История изменений](CHANGELOG.md) · [Источники и лицензии](guide/attribution.md)

@@ -20,23 +20,28 @@
 <main class="wrap">
 <section class="intro">
 <div><p>Панель учёта</p><h1>Посещаемость</h1></div>
+<div class="export-actions">
 <button id="export" class="button" type="button" hidden>Скачать Excel</button>
+<button id="export-csv" class="button secondary" type="button" hidden>Скачать CSV</button>
+</div>
 </section>
 <form id="access" hidden>
 <label>Ключ доступа<input name="key" type="password" required autocomplete="current-password"></label>
 <div class="actions"><button type="submit">Подключиться</button></div>
 </form>
 <p id="status" role="status"></p>
+<p id="live-info" hidden></p>
 <div id="summary" class="cards" hidden aria-label="Итоги выбранного периода">
   <article><span>Входы</span><strong id="incoming">—</strong></article>
   <article><span>Выходы</span><strong id="outgoing">—</strong></article>
   <article><span>Пик загрузки</span><strong id="peak">—</strong></article>
+  <article title="Среднее за интервалы с известной загрузкой"><span>Средняя загрузка</span><strong id="average">—</strong></article>
 </div>
 <section class="panel filter-panel" id="filter-panel" aria-labelledby="filter-title">
 <div class="panel-heading"><h2 id="filter-title">Период и место</h2>
 <div class="presets"><button type="button" class="secondary" data-days="1">Сегодня</button><button type="button" class="secondary" data-days="7">7 дней</button></div></div>
 <form id="filters">
-<label>Данные<select name="mode"><option value="work">Рабочие сеансы</option><option value="test">Видеотесты</option></select></label>
+<label>Данные<select name="mode"><option value="work">Рабочие сеансы</option><option value="test">Видеотесты</option><option value="demo">Демонстрация</option></select></label>
 <label>Место<select name="place"><option value="">Все места</option></select></label>
 <label>Сеанс<select name="session"><option value="">Все сеансы</option></select></label>
 <label>С <input name="from" type="datetime-local"></label>
@@ -46,7 +51,10 @@
 </section>
 <section id="results" hidden>
 <section class="panel">
-<div class="panel-heading"><h2>Проходы по часам</h2><div class="legend"><span>● Входы</span><span>● Выходы</span></div></div>
+<div class="panel-heading"><h2>Динамика проходов</h2>
+<label class="chart-choice" for="chart-period">Группировка
+<select id="chart-period"><option value="hourly">По часам</option><option value="daily">По дням</option></select></label>
+<div class="legend"><span>● Входы</span><span>● Выходы</span></div></div>
 <div id="hourly"></div>
 </section>
 <section class="panel">
@@ -54,6 +62,24 @@
 <div class="scroll" tabindex="0" aria-label="Таблица проходов">
 <table><thead><tr><th>Время</th><th>Место</th><th>Проход</th><th>Внутри</th><th>ID</th><th>Сеанс</th></tr></thead><tbody id="events"></tbody></table>
 </div>
+</section>
+<section class="panel" aria-labelledby="load-title">
+<h2 id="load-title">Загрузка во времени</h2>
+<p id="load-details"></p>
+<canvas id="load-chart" height="140" aria-hidden="true" hidden></canvas>
+<p id="load-range"></p>
+</section>
+<section class="panel" id="comparison" hidden>
+<h2>Сравнение посещаемости</h2>
+<p id="previous-period"></p>
+<ul id="place-comparison"></ul>
+</section>
+<section class="panel" id="corrections-panel" hidden>
+<h2>Ручные корректировки</h2><ul id="corrections"></ul>
+</section>
+<section class="panel" id="diagnostics-panel" hidden>
+<h2>Диагностика сеансов</h2>
+<ul id="diagnostics"></ul>
 </section>
 </section>
 </main>

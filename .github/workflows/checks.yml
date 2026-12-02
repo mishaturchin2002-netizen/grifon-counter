@@ -10,6 +10,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install report dependency
+        run: python -m pip install xlsxwriter==3.3.5
       - name: Geometry and reports
         run: python -B -m unittest discover -s '02 Программа/app' -p 'test_*.py' -v
       - name: Scenarios against the Python counter
@@ -17,3 +22,5 @@ jobs:
       - name: Scenarios against the browser counter
         run: node --test tests/browser-counter.test.mjs
 
+      - name: Public site links and assets
+        run: python -B tests/check_site.py
